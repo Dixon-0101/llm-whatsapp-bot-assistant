@@ -1,6 +1,6 @@
 # Asistente de ventas por WhatsApp con LLM
 
-**Español** · [English](README.en.md) · [Português](README.pt.md)
+**Español** · [English](README.en.md)
 
 Un asistente de WhatsApp autoalojado para pequeños comercios: lleva la cuenta de clientes (ventas, abonos y deudas), administra un catálogo de productos con inventario y multimedia, y usa opcionalmente un LLM compatible con OpenAI con *tool calling* para entender mensajes en lenguaje natural tanto de clientes como de la dueña o dueño del negocio.
 

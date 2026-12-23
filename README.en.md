@@ -1,6 +1,6 @@
 # LLM WhatsApp Sales Assistant
 
-[Español](README.md) · **English** · [Português](README.pt.md)
+[Español](README.md) · **English**
 
 A self-hosted WhatsApp assistant for small businesses: keeps a customer ledger (sales, payments and debts), manages a product catalog with stock and media, and uses an optional OpenAI-compatible LLM with tool calling to understand natural-language messages from both customers and the owner.
 
