@@ -1,0 +1,57 @@
+# Fixed project name so volume names stay stable even if the folder is renamed.
+name: bot_whatsapp
+
+services:
+  db:
+    image: postgres:17.6-alpine3.21
+    container_name: bot-whatsapp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bot_whatsapp
+      POSTGRES_USER: bot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bot -d bot_whatsapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # No published ports: only the bot uses it through the internal network. To inspect it:
+    # docker exec -it bot-whatsapp-db psql -U bot -d bot_whatsapp
+
+  bot:
+    build: .
+    image: bot-whatsapp:latest
+    container_name: bot-whatsapp
+    # init forwards SIGTERM so the bot closes the WhatsApp connection cleanly.
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the container the session lives in the volume and the database is the `db` service.
+      AUTH_DIR: /app/auth
+      MEDIA_DIR: /app/media
+      DATABASE_URL: postgres://bot:${POSTGRES_PASSWORD}@db:5432/bot_whatsapp
+    volumes:
+      - whatsapp_auth:/app/auth
+      - product_media:/app/media
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  # WhatsApp session: treat it like a password. Removing it requires scanning the QR code again.
+  whatsapp_auth:
+  # Customers, sales and payments. Removing it loses all accounts.
+  postgres_data:
+  # Product photos and videos. Back it up together with the database:
+  # docker run --rm -v bot_whatsapp_product_media:/m -v "$PWD":/b alpine tar czf /b/media.tgz -C /m .
+  product_media:

@@ -1,0 +1,11 @@
+# Nada de secretos ni de la sesión de WhatsApp dentro de la imagen.
+.env
+auth/
+media/
+node_modules/
+dist/
+tests/
+docs/
+*.md
+.git/
+.vscode/

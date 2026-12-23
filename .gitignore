@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+# Sesión de WhatsApp: equivale a una contraseña, nunca se versiona.
+auth/
+media/
+no_commit/
