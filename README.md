@@ -1,77 +1,79 @@
-# LLM WhatsApp Sales Assistant
+# Asistente de ventas por WhatsApp con LLM
 
-A self-hosted WhatsApp assistant for small businesses: keeps a customer ledger (sales, payments and debts), manages a product catalog with stock and media, and uses an optional OpenAI-compatible LLM with tool calling to understand natural-language messages from both customers and the owner.
+**Español** · [English](README.en.md) · [Português](README.pt.md)
 
-It can be configured for any business (name, assistant name, owner phones, currency, timezone, payment methods, catalog) through environment variables and chat commands.
+Un asistente de WhatsApp autoalojado para pequeños comercios: lleva la cuenta de clientes (ventas, abonos y deudas), administra un catálogo de productos con inventario y multimedia, y usa opcionalmente un LLM compatible con OpenAI con *tool calling* para entender mensajes en lenguaje natural tanto de clientes como de la dueña o dueño del negocio.
 
-## Features
+Es configurable para cualquier negocio (nombre, nombre de la asistente, teléfonos autorizados, moneda, zona horaria, métodos de pago, catálogo) mediante variables de entorno y comandos de chat.
 
-- **WhatsApp integration** via Baileys (QR link, session persisted in a Docker volume).
-- **Customer ledger:** records customers, sales, payments/credits, multi-currency balances (USD/VES/EUR), payment references, confirmation of customer-reported payments, reversal/restoration, and pinned balance messages in chats.
-- **Catalog and inventory:** products, prices, wholesale prices, descriptions, photos/videos, stock movements, low-stock alerts and itemized product sales.
-- **Payment methods:** configurable payment details (bank transfer, mobile payment, Zelle, cash, etc.) managed from chat.
-- **Reminders:** scheduled messages to customers or the owner, including debt reminders.
-- **Voice notes:** optional transcription with AssemblyAI and receipt-photo parsing with a vision-capable LLM.
-- **AI + deterministic modes:** fixed Spanish owner commands work without an LLM; enabling an OpenAI-compatible endpoint adds natural-language understanding and tool calling.
-- **Optional integrations:** external exchange-rates API and Telegram alerts.
-- **PostgreSQL** persistence with automatic SQL migrations on startup.
+## Características
 
-## Tech stack
+- **Integración con WhatsApp** mediante Baileys (vinculación por QR y sesión persistida en un volumen de Docker).
+- **Cuenta corriente de clientes:** registra clientes, ventas, pagos/abonos, saldos en varias monedas (USD/VES/EUR), referencias de pago, confirmación de pagos avisados por clientes, anulación/restauración y mensaje de saldo fijado en el chat.
+- **Catálogo e inventario:** productos, precios, precios al mayor, descripciones, fotos/videos, movimientos de stock, avisos de últimas unidades y ventas detalladas por producto.
+- **Métodos de pago:** datos de pago configurables (transferencia, Pago Móvil, Zelle, efectivo, etc.) administrados desde el chat.
+- **Recordatorios:** mensajes programados a clientes o a la dueña/dueño, incluidos recordatorios de deuda.
+- **Notas de voz:** transcripción opcional con AssemblyAI y lectura de comprobantes con un LLM con visión.
+- **Modo IA + modo determinista:** los comandos fijos en español funcionan sin LLM; al habilitar un endpoint compatible con OpenAI se suma comprensión de lenguaje natural y uso de herramientas.
+- **Integraciones opcionales:** API externa de tasas de cambio y alertas por Telegram.
+- **PostgreSQL** con migraciones SQL automáticas al iniciar.
+
+## Tecnologías
 
 - **TypeScript / Node.js 20+**
 - **Baileys** (WhatsApp Web)
 - **PostgreSQL 17** + Docker Compose
-- **OpenAI-compatible Chat Completions API** (optional; any provider/router with tool calling)
-- **AssemblyAI** for voice transcription (optional)
-- **Vitest** for unit and integration tests
+- **API de Chat Completions compatible con OpenAI** (opcional; cualquier proveedor/router con *tool calling*)
+- **AssemblyAI** para transcripción de voz (opcional)
+- **Vitest** para pruebas unitarias y de integración
 
-## Project structure
+## Estructura del proyecto
 
 ```
 src/
-  application/     Use cases, ports, commands, agent tools and reply logic
-  config/          Environment config, prompts, command texts and tool definitions
-  domain/          Entities, value objects and domain errors
-  infrastructure/  PostgreSQL, WhatsApp/Baileys, LLM client, transcription, alerts
-  workers/         Background workers (reminders, pinned debt, connection alerts)
-migrations/        PostgreSQL schema migrations (applied automatically)
-tests/             Unit, component and PostgreSQL integration tests
-scripts/           Helper scripts (integration test runner)
+  application/     Casos de uso, puertos, comandos, herramientas del agente y lógica de respuestas
+  config/          Configuración por entorno, prompts, textos de comandos y definiciones de herramientas
+  domain/          Entidades, objetos de valor y errores de dominio
+  infrastructure/  PostgreSQL, WhatsApp/Baileys, cliente LLM, transcripción, alertas
+  workers/         Workers en segundo plano (recordatorios, saldo fijado, alertas de conexión)
+migrations/        Migraciones del esquema PostgreSQL (se aplican automáticamente)
+tests/             Pruebas unitarias, de componentes y de integración con PostgreSQL
+scripts/           Scripts auxiliares (ejecutor de pruebas de integración)
 ```
 
-## Quick start
+## Inicio rápido
 
-Requirements: Docker + Docker Compose, and a WhatsApp-capable phone number for the bot.
+Requisitos: Docker + Docker Compose y un número de teléfono con WhatsApp para el bot.
 
 ```bash
 cp .env.example .env
-# Edit .env with your business settings and secrets
+# Edita .env con los datos de tu negocio y tus secretos
 docker compose up -d --build
 ```
 
-Then follow the logs to link WhatsApp:
+Luego sigue los logs para vincular WhatsApp:
 
 ```bash
 ./logs-bot.sh
 ```
 
-Scan the QR code from the bot's WhatsApp account: **Linked devices → Link a device**. The session is stored in the `whatsapp_auth` volume, so subsequent restarts don't require scanning again.
+Escanea el código QR desde la cuenta de WhatsApp del bot: **Dispositivos vinculados → Vincular un dispositivo**. La sesión queda guardada en el volumen `whatsapp_auth`, así que los reinicios posteriores no piden escanear de nuevo.
 
-### Minimum `.env`
+### `.env` mínimo
 
 ```env
 BUSINESS_ID=mybusiness
-BUSINESS_NAME=My Business
-ASSISTANT_NAME=Assistant
+BUSINESS_NAME=Mi Negocio
+ASSISTANT_NAME=Asistente
 OWNER_PHONES=04121234567
 POSTGRES_PASSWORD=change_me_123
 ```
 
-`OWNER_NAME` is optional: if empty, the assistant refers to the owner using `BUSINESS_NAME`. Everything else is optional too: you can run without an LLM (fixed commands only), without voice transcription, without exchange-rate conversion and without Telegram alerts.
+`OWNER_NAME` es opcional: si se deja vacío, la asistente se refiere a la dueña o dueño usando `BUSINESS_NAME`. Todo lo demás también es opcional: puedes funcionar sin LLM (solo comandos fijos), sin transcripción de voz, sin conversión de monedas y sin alertas de Telegram.
 
-### Enable natural-language AI (optional)
+### Habilitar IA en lenguaje natural (opcional)
 
-Set any OpenAI-compatible endpoint that supports `/chat/completions` with tool calling:
+Configura cualquier endpoint compatible con OpenAI que soporte `/chat/completions` con *tool calling*:
 
 ```env
 LLM_BASE_URL=http://host.docker.internal:20128/v1
@@ -79,74 +81,74 @@ LLM_API_KEY=
 LLM_MODEL=auto
 ```
 
-When `LLM_BASE_URL` is empty, the assistant still handles the fixed owner commands and templates.
+Si `LLM_BASE_URL` está vacío, la asistente igualmente atiende los comandos fijos y las plantillas.
 
-### Enable voice notes (optional)
+### Habilitar notas de voz (opcional)
 
 ```env
-ASSEMBLYAI_API_KEY=your_key
+ASSEMBLYAI_API_KEY=tu_key
 TRANSCRIPTION_LANGUAGE=es
 ```
 
-### Enable currency conversion (optional)
+### Habilitar conversión de monedas (opcional)
 
 ```env
 RATES_API_URL=http://rates-api:8000
-RATES_API_TOKEN=your_token
+RATES_API_TOKEN=tu_token
 ```
 
-## Owner commands (examples)
+## Comandos de la dueña/dueño (ejemplos)
 
-The owner and authorized phones can send deterministic commands:
+La dueña o dueño y los teléfonos autorizados pueden enviar comandos deterministas:
 
-- `cliente 0412-1234567 Maria` — register a customer
-- `venta Maria 15 usd` — record a sale (currency and description optional)
-- `abono Maria 400 bs` — record a payment (converted to the customer's currency when a rate is configured)
-- `deuda Maria` / `deudas` — show one customer's debt or all outstanding debts
-- `pendientes` — customer-reported payments awaiting owner confirmation
-- `confirmar <reference>` — confirm a payment arrived
-- `anular <reference>` / `restaurar <reference>` — reverse or restore a payment
-- `ayuda` — show the command help
+- `cliente 0412-1234567 Maria` — registra un cliente
+- `venta Maria 15 usd` — anota una venta (moneda y descripción opcionales)
+- `abono Maria 400 bs` — anota un abono (se convierte a la moneda del cliente si hay tasa configurada)
+- `deuda Maria` / `deudas` — muestra la deuda de un cliente o todas las deudas pendientes
+- `pendientes` — pagos avisados por clientes pendientes de confirmación
+- `confirmar <referencia>` — confirma que un pago llegó
+- `anular <referencia>` / `restaurar <referencia>` — anula o restaura un pago
+- `ayuda` — muestra la ayuda de comandos
 
-In natural-language mode the assistant can also manage the catalog, stock, media, payment methods, reminders and customer messages through tools.
+En modo de lenguaje natural, la asistente también puede administrar el catálogo, stock, multimedia, métodos de pago, recordatorios y mensajes a clientes mediante herramientas.
 
-## Configuration
+## Configuración
 
-See [`.env.example`](.env.example) for the full list with comments. Main groups:
+Consulta [`.env.example`](.env.example) para la lista completa con comentarios. Grupos principales:
 
-| Group | Variables |
+| Grupo | Variables |
 |---|---|
-| Business | `BUSINESS_ID`, `BUSINESS_NAME`, `ASSISTANT_NAME`, `OWNER_NAME`, `OWNER_PHONES`, `COUNTRY_CODE`, `DEFAULT_CURRENCY`, `TIMEZONE` |
-| Database | `POSTGRES_PASSWORD`, `DATABASE_URL` |
-| WhatsApp | `AUTH_DIR`, `MEDIA_DIR`, `REPLY_DELAY_MS`, `MESSAGE_BATCH_*`, `REPLY_QUOTE_MODE`, reconnect and pin settings |
-| LLM | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, timeouts, retries and history |
-| Exchange rates | `RATES_API_URL`, `RATES_API_TOKEN` |
-| Voice notes | `ASSEMBLYAI_API_KEY`, `TRANSCRIPTION_LANGUAGE` |
-| Alerts | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| Negocio | `BUSINESS_ID`, `BUSINESS_NAME`, `ASSISTANT_NAME`, `OWNER_NAME`, `OWNER_PHONES`, `COUNTRY_CODE`, `DEFAULT_CURRENCY`, `TIMEZONE` |
+| Base de datos | `POSTGRES_PASSWORD`, `DATABASE_URL` |
+| WhatsApp | `AUTH_DIR`, `MEDIA_DIR`, `REPLY_DELAY_MS`, `MESSAGE_BATCH_*`, `REPLY_QUOTE_MODE`, reconexión y fijado |
+| LLM | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, timeouts, reintentos e historial |
+| Tasas de cambio | `RATES_API_URL`, `RATES_API_TOKEN` |
+| Notas de voz | `ASSEMBLYAI_API_KEY`, `TRANSCRIPTION_LANGUAGE` |
+| Alertas | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 
 ## Scripts
 
-- `./logs-bot.sh` — follow bot logs (QR appears here on first run)
-- `./restart-bot.sh` — rebuild and restart the bot container
-- `./stop-bot.sh` — stop containers
-- `./reset-session.sh` — delete the WhatsApp session volume and relink (asks for confirmation)
+- `./logs-bot.sh` — ver los logs del bot (el QR aparece aquí la primera vez)
+- `./restart-bot.sh` — reconstruir y reiniciar el contenedor del bot
+- `./stop-bot.sh` — detener los contenedores
+- `./reset-session.sh` — borrar el volumen de la sesión de WhatsApp y volver a vincular (pide confirmación)
 
-## Development and tests
+## Desarrollo y pruebas
 
 ```bash
 npm ci
 npm run typecheck
-npm test                 # unit/component tests
-npm run test:integration # disposable PostgreSQL in Docker
+npm test                 # pruebas unitarias y de componentes
+npm run test:integration # PostgreSQL desechable en Docker
 ```
 
-## Security and privacy notes
+## Seguridad y privacidad
 
-- **Never commit** `.env`, `auth/`, `media/`, logs or backups. They are already ignored by `.gitignore`.
-- The WhatsApp session (`auth/`) is equivalent to a password; treating it as a secret prevents unauthorized access to the linked number.
-- Use a dedicated phone number for the bot when possible.
-- This project uses Baileys (an unofficial WhatsApp client). Check WhatsApp's terms and policies before using it in production; use it responsibly and at your own risk.
+- **Nunca subas** `.env`, `auth/`, `media/`, logs ni respaldos. Ya están ignorados en `.gitignore`.
+- La sesión de WhatsApp (`auth/`) equivale a una contraseña; trátala como un secreto para evitar accesos no autorizados al número vinculado.
+- Usa un número de teléfono dedicado para el bot cuando sea posible.
+- Este proyecto usa Baileys (cliente no oficial de WhatsApp). Revisa los términos y políticas de WhatsApp antes de usarlo en producción; úsalo de forma responsable y bajo tu propio riesgo.
 
-## License
+## Licencia
 
-MIT — see [LICENSE](LICENSE).
+MIT — ver [LICENSE](LICENSE).
