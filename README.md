@@ -2,9 +2,37 @@
 
 **Español** · [English](README.en.md)
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js 20+](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)
+![WhatsApp Baileys](https://img.shields.io/badge/WhatsApp-Baileys-25D366?logo=whatsapp&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Un asistente de WhatsApp autoalojado para pequeños comercios: lleva la cuenta de clientes (ventas, abonos y deudas), administra un catálogo de productos con inventario y multimedia, y usa opcionalmente un LLM compatible con OpenAI con *tool calling* para entender mensajes en lenguaje natural tanto de clientes como de la dueña o dueño del negocio.
 
 Es configurable para cualquier negocio (nombre, nombre de la asistente, teléfonos autorizados, moneda, zona horaria, métodos de pago, catálogo) mediante variables de entorno y comandos de chat.
+
+## Por qué importa
+
+- Muchos comercios chicos llevan ventas, abonos y deudas en cuadernos o chats; si la dueña o dueño no está disponible, nadie sabe cuánto debe cada cliente.
+- El asistente registra clientes, ventas, abonos y catálogo desde el mismo chat, fija el saldo de cada cliente en su conversación, confirma pagos y envía recordatorios.
+- La IA es **opcional**: los comandos fijos en español funcionan sin LLM, así el negocio sigue operando aunque se acaben los créditos del proveedor o falle el modelo. Con un endpoint compatible con OpenAI se suma comprensión de lenguaje natural y herramientas.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    C["Cliente<br/>WhatsApp"] <--> B["Asistente<br/>Baileys + Node.js/TypeScript"]
+    O["Dueña / dueño<br/>teléfonos autorizados"] <--> B
+    B --> CMD["Comandos deterministas<br/>sin LLM"]
+    B --> LLM["LLM compatible con OpenAI<br/>opcional · tool calling"]
+    B --> VOICE["AssemblyAI<br/>opcional · notas de voz"]
+    B --> RATES["rates_api<br/>opcional · conversión de monedas"]
+    B --> DB[("PostgreSQL<br/>clientes · ventas · catálogo · stock")]
+    W["Workers<br/>recordatorios · saldo fijado"] --> B
+    B --> TG["Alertas por Telegram<br/>opcional"]
+```
 
 ## Características
 
@@ -101,14 +129,16 @@ RATES_API_TOKEN=tu_token
 
 La dueña o dueño y los teléfonos autorizados pueden enviar comandos deterministas:
 
-- `cliente 0412-1234567 Maria` — registra un cliente
-- `venta Maria 15 usd` — anota una venta (moneda y descripción opcionales)
-- `abono Maria 400 bs` — anota un abono (se convierte a la moneda del cliente si hay tasa configurada)
-- `deuda Maria` / `deudas` — muestra la deuda de un cliente o todas las deudas pendientes
-- `pendientes` — pagos avisados por clientes pendientes de confirmación
-- `confirmar <referencia>` — confirma que un pago llegó
-- `anular <referencia>` / `restaurar <referencia>` — anula o restaura un pago
-- `ayuda` — muestra la ayuda de comandos
+| comando | qué hace |
+|---|---|
+| `cliente 0412-1234567 Maria` | registra un cliente |
+| `venta Maria 15 usd` | anota una venta (moneda y descripción opcionales) |
+| `abono Maria 400 bs` | anota un abono (se convierte a la moneda del cliente si hay tasa configurada) |
+| `deuda Maria` / `deudas` | muestra la deuda de un cliente o todas las deudas pendientes |
+| `pendientes` | pagos avisados por clientes pendientes de confirmación |
+| `confirmar <referencia>` | confirma que un pago llegó |
+| `anular <referencia>` / `restaurar <referencia>` | anula o restaura un pago |
+| `ayuda` | muestra la ayuda de comandos |
 
 En modo de lenguaje natural, la asistente también puede administrar el catálogo, stock, multimedia, métodos de pago, recordatorios y mensajes a clientes mediante herramientas.
 
@@ -141,6 +171,8 @@ npm run typecheck
 npm test                 # pruebas unitarias y de componentes
 npm run test:integration # PostgreSQL desechable en Docker
 ```
+
+![Typecheck y 440 pruebas pasando](docs/assets/tests.gif)
 
 ## Seguridad y privacidad
 

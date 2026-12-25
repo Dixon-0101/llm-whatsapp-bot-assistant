@@ -2,9 +2,37 @@
 
 [Español](README.md) · **English**
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js 20+](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)
+![WhatsApp Baileys](https://img.shields.io/badge/WhatsApp-Baileys-25D366?logo=whatsapp&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 A self-hosted WhatsApp assistant for small businesses: keeps a customer ledger (sales, payments and debts), manages a product catalog with stock and media, and uses an optional OpenAI-compatible LLM with tool calling to understand natural-language messages from both customers and the owner.
 
 It can be configured for any business (name, assistant name, owner phones, currency, timezone, payment methods, catalog) through environment variables and chat commands.
+
+## Why it matters
+
+- Many small businesses track sales, payments and debts in notebooks or chat threads; when the owner is unavailable, nobody knows how much each customer owes.
+- The assistant records customers, sales, payments and catalog items from the same chat, pins each customer's balance to their conversation, confirms payments and sends reminders.
+- AI is **optional**: fixed Spanish owner commands work without an LLM, so the business keeps running even if the provider runs out of credits or the model fails. An OpenAI-compatible endpoint adds natural-language understanding and tools.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Customer<br/>WhatsApp"] <--> B["Assistant<br/>Baileys + Node.js/TypeScript"]
+    O["Owner<br/>authorized phones"] <--> B
+    B --> CMD["Deterministic commands<br/>no LLM"]
+    B --> LLM["OpenAI-compatible LLM<br/>optional · tool calling"]
+    B --> VOICE["AssemblyAI<br/>optional · voice notes"]
+    B --> RATES["rates_api<br/>optional · currency conversion"]
+    B --> DB[("PostgreSQL<br/>customers · sales · catalog · stock")]
+    W["Workers<br/>reminders · pinned balance"] --> B
+    B --> TG["Telegram alerts<br/>optional"]
+```
 
 ## Features
 
@@ -101,14 +129,16 @@ RATES_API_TOKEN=your_token
 
 The owner and authorized phones can send deterministic commands:
 
-- `cliente 0412-1234567 Maria` — register a customer
-- `venta Maria 15 usd` — record a sale (currency and description optional)
-- `abono Maria 400 bs` — record a payment (converted to the customer's currency when a rate is configured)
-- `deuda Maria` / `deudas` — show one customer's debt or all outstanding debts
-- `pendientes` — customer-reported payments awaiting owner confirmation
-- `confirmar <reference>` — confirm a payment arrived
-- `anular <reference>` / `restaurar <reference>` — reverse or restore a payment
-- `ayuda` — show the command help
+| command | what it does |
+|---|---|
+| `cliente 0412-1234567 Maria` | register a customer |
+| `venta Maria 15 usd` | record a sale (currency and description optional) |
+| `abono Maria 400 bs` | record a payment (converted to the customer's currency when a rate is configured) |
+| `deuda Maria` / `deudas` | show one customer's debt or all outstanding debts |
+| `pendientes` | customer-reported payments awaiting owner confirmation |
+| `confirmar <reference>` | confirm a payment arrived |
+| `anular <reference>` / `restaurar <reference>` | reverse or restore a payment |
+| `ayuda` | show the command help |
 
 In natural-language mode the assistant can also manage the catalog, stock, media, payment methods, reminders and customer messages through tools.
 
@@ -141,6 +171,8 @@ npm run typecheck
 npm test                 # unit/component tests
 npm run test:integration # disposable PostgreSQL in Docker
 ```
+
+![Typecheck and 440 passing tests](docs/assets/tests.gif)
 
 ## Security and privacy notes
 
