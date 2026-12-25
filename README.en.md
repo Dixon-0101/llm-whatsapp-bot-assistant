@@ -19,6 +19,12 @@ It can be configured for any business (name, assistant name, owner phones, curre
 - The assistant records customers, sales, payments and catalog items from the same chat, pins each customer's balance to their conversation, confirms payments and sends reminders.
 - AI is **optional**: fixed Spanish owner commands work without an LLM, so the business keeps running even if the provider runs out of credits or the model fails. An OpenAI-compatible endpoint adds natural-language understanding and tools.
 
+## Demo
+
+![WhatsApp assistant demo: debt query and bolívar conversion](docs/assets/demo.gif)
+
+Real chat: the owner asks who owes them and the amount in bolívares; the assistant replies with the list and the conversion using the day's BCV rate.
+
 ## Architecture
 
 ```mermaid

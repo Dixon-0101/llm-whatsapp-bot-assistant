@@ -19,6 +19,12 @@ Es configurable para cualquier negocio (nombre, nombre de la asistente, teléfon
 - El asistente registra clientes, ventas, abonos y catálogo desde el mismo chat, fija el saldo de cada cliente en su conversación, confirma pagos y envía recordatorios.
 - La IA es **opcional**: los comandos fijos en español funcionan sin LLM, así el negocio sigue operando aunque se acaben los créditos del proveedor o falle el modelo. Con un endpoint compatible con OpenAI se suma comprensión de lenguaje natural y herramientas.
 
+## Demo
+
+![Demo del asistente de WhatsApp: consulta de deudas y conversión a bolívares](docs/assets/demo.gif)
+
+Chat real: el dueño pregunta quiénes le deben y el monto en bolívares; el asistente responde con la lista y la conversión a la tasa BCV del día.
+
 ## Arquitectura
 
 ```mermaid
