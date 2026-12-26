@@ -13,6 +13,8 @@ Un asistente de WhatsApp autoalojado para pequeños comercios: lleva la cuenta d
 
 Es configurable para cualquier negocio (nombre, nombre de la asistente, teléfonos autorizados, moneda, zona horaria, métodos de pago, catálogo) mediante variables de entorno y comandos de chat.
 
+> **Caso completo en el portafolio:** [me.deprecadoporia.com/proyectos/llm-whatsapp-bot-assistant](https://me.deprecadoporia.com/proyectos/llm-whatsapp-bot-assistant)
+
 ## Por qué importa
 
 - Muchos comercios chicos llevan ventas, abonos y deudas en cuadernos o chats; si la dueña o dueño no está disponible, nadie sabe cuánto debe cada cliente.

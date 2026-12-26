@@ -13,6 +13,8 @@ A self-hosted WhatsApp assistant for small businesses: keeps a customer ledger (
 
 It can be configured for any business (name, assistant name, owner phones, currency, timezone, payment methods, catalog) through environment variables and chat commands.
 
+> **Full case study on my portfolio:** [me.deprecadoporia.com/proyectos/llm-whatsapp-bot-assistant](https://me.deprecadoporia.com/proyectos/llm-whatsapp-bot-assistant)
+
 ## Why it matters
 
 - Many small businesses track sales, payments and debts in notebooks or chat threads; when the owner is unavailable, nobody knows how much each customer owes.
